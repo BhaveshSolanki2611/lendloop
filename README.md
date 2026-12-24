@@ -80,10 +80,11 @@ npx convex dev      # in terminal 1 — pushes schema & functions
 npm run dev         # in terminal 2 — http://localhost:3000
 ```
 
-### 3. Start Self-Hosted n8n (Docker)
+### 3. Start Self-Hosted n8n (Docker — or n8n Cloud Free Trial)
 ```bash
 docker compose --env-file .env.local up -d
 ```
+*(No Docker installed? Import the same 3 JSON workflows into a free n8n Cloud workspace and set the same env vars.)*
 Open `http://localhost:5678`, sign in with `N8N_BASIC_AUTH_USER` / `N8N_BASIC_AUTH_PASSWORD`, and import all 3 JSON workflows from `n8n/workflows/`:
 1. `01-request-notification.json`
 2. `02-overdue-reminders.json`
