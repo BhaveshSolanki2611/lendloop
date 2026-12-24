@@ -1,0 +1,50 @@
+{
+  "name": "LendLoop 03 - Error Handler",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "node-err-trigger",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [260, 300],
+      "parameters": {}
+    },
+    {
+      "id": "node-sanitize",
+      "name": "Sanitize Error (No Secrets)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [520, 300],
+      "parameters": {
+        "jsCode": "const err = $input.first().json;\nreturn [{ json: {\n  workflow: err.workflow?.name || 'unknown',\n  executionId: err.execution?.id || 'unknown',\n  node: err.execution?.lastNodeExecuted || 'unknown',\n  message: String(err.execution?.error?.message || 'Unexpected error').slice(0, 200),\n  timestamp: new Date().toISOString()\n}}];"
+      }
+    },
+    {
+      "id": "node-alert",
+      "name": "Forward Failure Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [780, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.N8N_NOTIFICATION_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ channel: 'lendloop-alerts', severity: 'error', ...$json }) }}",
+        "options": { "timeout": 8000 }
+      }
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [[{ "node": "Sanitize Error (No Secrets)", "type": "main", "index": 0 }]]
+    },
+    "Sanitize Error (No Secrets)": {
+      "main": [[{ "node": "Forward Failure Alert", "type": "main", "index": 0 }]]
+    }
+  }
+}
