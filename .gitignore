@@ -8,5 +8,6 @@ coverage/
 .env.*.local
 n8n_data/
 *.log
+*.tsbuildinfo
 .DS_Store
 Thumbs.db
